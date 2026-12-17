@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leitor de tailandês</title>
+<meta name="claude:search" content="Um app para estudar tailandês em português: grade de vocabulário por nível em que você marca as palavras que já aprendeu, cartões com romanização colorida por tom e áudio, prática com flashcards, quiz e jogo de combinar, e frases que se desbloqueiam conforme você aprende, e um guia de conversação por situação (táxi, hotel, restaurante, compras, praia, emergência) com versão masculina e feminina. Inclui um guia dos cinco tons e frases comuns de séries tailandesas. Parecido com um leitor HSK ou um app de flashcards estilo Anki.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#d92b67">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#170d12);--ink:light-dark(#22141a,#f6e9ee);--mute:light-dark(#6f5a63,#b9a3ad);
+--card:light-dark(#fff4f7,#25151d);--line:light-dark(#f1d3de,#3d2431);
+--pink:light-dark(#d92b67,#b81f55);--pinkink:#fff;--mango:#ffc43d;--jade:light-dark(#0d6b5a,#3fc2a5);--jadebg:light-dark(#dff3ee,#123a33);
+--low:light-dark(#2357c9,#7ea6ff);--fall:light-dark(#d23c1b,#ff8a6b);--high:light-dark(#a66a00,#ffc43d);--rise:light-dark(#7a3fcf,#c4a0ff);--mid:light-dark(#5d5d5d,#c9c9c9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Mitr,Sarabun,sans-serif;font-weight:600;line-height:1.05;margin:0}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--pink);color:var(--pinkink);padding-block:22px 0;position:relative;overflow:hidden}
+header .big{position:absolute;right:-10px;top:-28px;font:600 clamp(90px,16vw,190px)/1 Mitr,sans-serif;color:#ffffff22;pointer-events:none;white-space:nowrap}
+header h1{font-size:clamp(32px,5vw,48px)}
+header p{margin:6px 0 0;max-width:60ch;opacity:.92}
+.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px;margin:18px 0}
+.lv div{font-size:14px}
+.lv b{font:600 22px Mitr,sans-serif;margin-right:4px}
+.bar{height:8px;background:#ffffff40;border-radius:9px;margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--mango);border-radius:9px}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:#fff;text-decoration:none;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:600}
+nav a[aria-current]{background:var(--bg);color:var(--pink)}
+:root[data-theme=dark] nav a[aria-current]{color:var(--ink)}
+main{padding-block:22px 60px}
+section[hidden]{display:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+button.pri{background:var(--pink);border-color:var(--pink);color:#fff}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--mango);outline-offset:2px}
+select,input[type=search],textarea{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+label.ck{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+label.ck input{width:20px;height:20px;accent-color:var(--pink)}
+.note{color:var(--mute);font-size:14px;margin:6px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:8px 6px;min-height:92px;border-radius:14px;background:var(--card);border:2px solid transparent;font-weight:400;text-align:center}
+.chip .th{font-size:26px;line-height:1.3}
+.chip .ro{font-size:13px}
+.chip .pt{font-size:13px;color:var(--mute);line-height:1.2}
+.chip.ok{background:var(--jadebg);border-color:var(--jade)}
+.t0{color:var(--mid)}.t1{color:var(--low)}.t2{color:var(--fall)}.t3{color:var(--high)}.t4{color:var(--rise)}
+.ro b{font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-bottom:12px}
+.legend span{font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{background:var(--card);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:4px}
+.card .th{font-size:40px;line-height:1.25}
+.card .ro{font-size:18px}
+.card .cat{font-size:13px;color:var(--mute)}
+.card .pt{font-size:18px;font-weight:600}
+.card .ex{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+.card .ex .t{font-size:20px}
+.card .ex .p{font-size:14px;color:var(--mute)}
+.card .acts{display:flex;gap:8px;margin-top:auto;padding-top:10px;flex-wrap:wrap}
+.spk{display:inline-flex;align-items:center;gap:6px}
+.spk svg{width:20px;height:20px}
+.ok-btn{background:var(--jade);border-color:var(--jade);color:#fff}
+:root:not([data-theme=light]) .ok-btn{color:light-dark(#fff,#08231e)}
+.stage{background:var(--card);border-radius:22px;padding:clamp(18px,4vw,36px);text-align:center;max-width:760px}
+.stage .th{font-size:clamp(54px,12vw,96px);line-height:1.25}
+.stage .ro{font-size:22px}
+.stage .pt{font-size:22px;font-weight:600}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:8px;margin-top:16px}
+.opts button{min-height:56px;font-size:17px}
+.opts button.right{background:var(--jade);border-color:var(--jade);color:#fff}
+.opts button.wrong{background:var(--fall);border-color:var(--fall);color:#fff}
+.score{font-size:14px;color:var(--mute);margin-bottom:8px}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:760px}
+.match button{min-height:60px;font-weight:400}
+.match .th{font-size:26px}
+.match button.sel{border-color:var(--pink);border-width:2px}
+.match button.done{opacity:.35;pointer-events:none;background:var(--jadebg)}
+.match button.bad{background:var(--fall);color:#fff}
+.sent{background:var(--card);border-radius:16px;padding:12px 16px;margin-bottom:8px}
+.sent .n{font-size:13px;color:var(--mute)}
+.sent .t{display:flex;flex-wrap:wrap;gap:2px 0;align-items:center}
+.tok{font-size:26px;font-weight:400;min-height:44px;padding:2px 3px;background:none;border:0;border-bottom:2px dotted transparent;border-radius:6px}
+.tok:hover,.tok.sel{border-bottom-color:var(--pink);background:var(--line)}
+.tok.miss{color:var(--pink);border-bottom-color:var(--pink)}
+.sent .gloss{font-size:15px;min-height:1.4em}
+.sent .tr{color:var(--mute)}
+h2{font-size:clamp(24px,3vw,32px);margin:0 0 10px}
+h3{font-size:20px;margin:26px 0 10px}
+.tones{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.tone{background:var(--card);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:2px}
+.tone svg{width:100%;height:70px}
+.tone .th{font-size:38px;line-height:1.2}
+.tone small{color:var(--mute);font-size:14px}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px}
+.tips div{background:var(--card);border-radius:18px;padding:14px 18px}
+.tips p{margin:6px 0 0}
+textarea{width:100%;min-height:150px;font-family:ui-monospace,Menlo,monospace;font-size:15px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;max-width:calc(100% - 32px);display:none;z-index:9}
+.sit-top{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:16px}
+.sit-top button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;padding:12px 14px;min-height:72px}
+.sit-top button small{font-weight:400;color:var(--mute);font-size:13px}
+.sit-top button.on small{color:inherit;opacity:.8}
+.ph{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--card);border-radius:16px;padding:10px 14px;margin-bottom:8px}
+.ph .t{display:flex;flex-wrap:wrap;align-items:center}
+.ph .t .tok{font-size:24px}
+.ph .t .raw{font-size:24px;padding:2px 3px}
+.ph .t .pt-part{color:var(--pink)}
+.ph .ro{font-size:15px}
+.ph .tr{font-weight:600}
+.ph .gloss{font-size:14px;color:var(--mute);min-height:0}
+.ph .k{font-size:13px;color:var(--mute)}
+.ph .spk{grid-row:1/span 3;grid-column:2}
+.alert{background:var(--mango);color:#2a1a00;border-radius:16px;padding:12px 16px;margin-bottom:12px;font-size:15px}
+.empty{background:var(--card);border-radius:18px;padding:24px;max-width:640px}
+@media(prefers-reduced-motion:no-preference){.chip,.opts button{transition:background .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="big" aria-hidden="true">ภาษาไทย</div>
+ <div class="wrap">
+  <h1>Leitor de tailandês</h1>
+  <p>Marque as palavras que já sabe, ouça a pronúncia e destrave frases de verdade, inclusive as que aparecem nas séries.</p>
+  <div class="lv" id="lv"></div>
+  <nav id="nav">
+   <a href="#vocabulario">Vocabulário</a><a href="#aprender">Aprender</a><a href="#praticar">Praticar</a><a href="#frases">Frases</a><a href="#situacoes">Situações</a><a href="#tons">Tons e séries</a><a href="#minhas">Minhas palavras</a>
+  </nav>
+ </div>
+</header>
+<main class="band"><div class="wrap">
+
+<section id="s-vocabulario">
+ <div class="legend" aria-label="Cores dos tons">Cor da romanização = tom:
+  <span class="t0">médio</span><span class="t1">baixo (à)</span><span class="t2">descendente (â)</span><span class="t3">alto (á)</span><span class="t4">ascendente (ǎ)</span></div>
+ <div class="row" id="vlv"></div>
+ <div class="row">
+  <select id="vcat" aria-label="Categoria"></select>
+  <input type="search" id="vq" placeholder="Buscar em português ou tailandês" aria-label="Buscar">
+  <label class="ck"><input type="checkbox" id="vpt" checked> Mostrar significado</label>
+  <button id="vall">Marcar visíveis</button><button id="vnone">Desmarcar visíveis</button>
+ </div>
+ <p class="note" id="vinfo"></p>
+ <div class="grid" id="vgrid"></div>
+ <p class="note">Toque numa palavra para marcá-la como aprendida. Números, cores, adjetivos, verbos e dados pessoais vieram dos seus CSVs, traduzidos para português e com romanização. O progresso fica salvo neste navegador.</p>
+</section>
+
+<section id="s-aprender" hidden>
+ <div class="row">
+  <select id="alv" aria-label="Nível para estudar"></select>
+  <select id="an" aria-label="Quantas palavras"><option value="6">6 palavras</option><option value="10" selected>10 palavras</option><option value="20">20 palavras</option></select>
+  <button class="pri" id="ago">Estudar palavras novas</button>
+  <span class="note" id="ainfo" style="margin:0"></span>
+ </div>
+ <p class="note">Palavras do nível que você ainda não marcou, com romanização, significado e uma frase de exemplo. Clique em “Já aprendi” para mandar para o seu vocabulário.</p>
+ <div class="cards" id="acards"></div>
+</section>
+
+<section id="s-praticar" hidden>
+ <div class="row" id="pmode"><button data-m="flash" class="on">Flashcards</button><button data-m="quiz">Quiz</button><button data-m="match">Combinar</button></div>
+ <div class="row">
+  <select id="pdir" aria-label="Direção"><option value="th">Tailandês → português</option><option value="pt">Português → tailandês</option></select>
+  <button class="pri" id="pgo">Começar</button>
+  <span class="note" id="pinfo" style="margin:0"></span>
+ </div>
+ <p class="note">Treina só com as palavras que você já marcou. No flashcard, você mesmo avalia se acertou; as que errar voltam no fim da rodada.</p>
+ <div id="pstage"></div>
+</section>
+
+<section id="s-frases" hidden>
+ <div class="row">
+  <label class="ck"><input type="checkbox" id="ftr" checked> Mostrar tradução</label>
+  <label class="ck"><input type="checkbox" id="fro"> Mostrar romanização inteira</label>
+ </div>
+ <p class="note" id="finfo"></p>
+ <div id="flist"></div>
+ <h3>Quase lá: falta uma palavra</h3>
+ <p class="note">A palavra que falta aparece em rosa. Aprenda ela e a frase sobe pra lista de cima.</p>
+ <div id="fnear"></div>
+</section>
+
+<section id="s-situacoes" hidden>
+ <div class="row">
+  <span>Eu falo como:</span>
+  <div class="row" id="gen" style="margin:0"><button data-g="m">Homem · ครับ</button><button data-g="f">Mulher · ค่ะ / คะ</button></div>
+ </div>
+ <div class="sit-top" id="sittop"></div>
+ <p class="note" id="sitinfo"></p>
+ <div id="sitalert"></div>
+ <div class="row"><button class="pri" id="sitq">Treinar este tema</button><label class="ck"><input type="checkbox" id="sitro" checked> Mostrar romanização</label></div>
+ <div id="sitquiz"></div>
+ <div id="sitlist"></div>
+ <p class="note">Palavras sublinhadas estão no seu vocabulário: toque para ver o significado. O resto da frase aparece sem sublinhado. A partícula final (em rosa) muda conforme quem fala: homem diz ครับ khráp; mulher diz ค่ะ khâ em afirmações e คะ khá em perguntas.</p>
+</section>
+
+<section id="s-tons" hidden>
+ <h2>Os cinco tons</h2>
+ <p class="note" style="max-width:70ch">Em tailandês o tom muda o sentido da palavra. As mesmas letras “khaa” viram cinco palavras diferentes. Toque para ouvir e repare no desenho da voz.</p>
+ <div class="tones" id="tones"></div>
+ <h3>Usando as séries para aprender</h3>
+ <div class="tips">
+  <div><b>Ouça as partículas</b><p>Quase toda fala termina com <b>ครับ khráp</b> (homem) ou <b>ค่ะ khâ</b> (mulher). Em cena carinhosa você ouve <b>นะ ná</b> e <b>จ้า jâa</b>, que deixam a frase mais suave.</p></div>
+  <div><b>พี่ e น้อง</b><p><b>phîi</b> é quem é mais velho, <b>náwng</b> quem é mais novo. Nas séries viram apelido: “P’Tharn”, “Nong”. Também é o jeito educado de chamar garçom ou vendedor.</p></div>
+  <div><b>Legenda em duas fases</b><p>Primeiro assista com legenda em português. Depois reveja uma cena curta com legenda em tailandês e procure palavras desta lista. Repetir a mesma cena ajuda mais do que ver episódios novos.</p></div>
+  <div><b>Frases que mais aparecem</b><p>ไม่เป็นไร mâi-pen-rai (tudo bem), จริงเหรอ jing-rǒe (sério?), เป็นอะไร pen-à-rai (o que houve?), คิดถึง khít-thǔeng (saudade), เดี๋ยวก่อน dǐao-kàwn (espera aí). Estão todas na aba Frases.</p></div>
+ </div>
+</section>
+
+<section id="s-minhas" hidden>
+ <h2>Minhas palavras</h2>
+ <p class="note" style="max-width:70ch">Pegou uma palavra numa série? Cole aqui, uma por linha, no formato <b>tailandês,romanização,significado,categoria</b> (a categoria é opcional, e a linha de cabeçalho é ignorada). Arquivos no formato <b>tailandês;inglês;;categoria</b> também entram. Elas entram no nível “Minhas” e funcionam em todas as abas. Use - entre sílabas e os acentos à â á ǎ para o tom aparecer colorido.</p>
+ <textarea id="csv" placeholder="ทะเลาะ,thá-láw,brigar&#10;งอน,ngaawn,ficar emburrado"></textarea>
+ <div class="row" style="margin-top:10px">
+  <button class="pri" id="cadd">Adicionar palavras</button>
+  <button id="ccopy">Copiar minhas palavras (CSV)</button>
+  <button id="clearn">Copiar lista de aprendidas</button>
+ </div>
+ <p class="note" id="cinfo"></p>
+ <div class="grid" id="cgrid"></div>
+ <h3>Recomeçar</h3>
+ <div class="row"><button id="reset">Apagar progresso</button><span class="note" id="rinfo" style="margin:0"></span></div>
+</section>
+
+</div></main>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const RAW=`สวัสดี|sà-wàt-dii|olá / tchau|básico|1
+ขอบคุณ|khàawp-khun|obrigado(a)|básico|1
+ครับ|khráp|partícula educada (homem)|partículas|1
+ค่ะ|khâ|partícula educada (mulher)|partículas|1
+คะ|khá|partícula educada em pergunta (mulher)|partículas|1
+ใช่|châi|sim, é isso|básico|1
+ไม่|mâi|não|básico|1
+ไม่เป็นไร|mâi-pen-rai|tudo bem, sem problema|básico|1
+ฉัน|chǎn|eu|pessoas|1
+ผม|phǒm|eu (homem)|pessoas|1
+คุณ|khun|você|pessoas|1
+เขา|khǎo|ele, ela|pessoas|1
+เรา|rao|nós|pessoas|1
+พี่|phîi|irmão(ã) mais velho(a), “P’”|pessoas|1
+น้อง|náwng|irmão(ã) mais novo(a), “Nong”|pessoas|1
+กิน|kin|comer|verbos|1
+ดื่ม|dùuem|beber|verbos|1
+ไป|pai|ir|verbos|1
+มา|maa|vir|verbos|1
+อยู่|yùu|estar, ficar, morar|verbos|1
+มี|mii|ter, haver|verbos|1
+เป็น|pen|ser|verbos|1
+ชอบ|châawp|gostar|verbos|1
+รัก|rák|amar|emoções|1
+อยาก|yàak|querer (fazer)|verbos|1
+ดู|duu|ver, assistir|verbos|1
+น้ำ|náam|água|comida|1
+ข้าว|khâao|arroz, comida|comida|1
+บ้าน|bâan|casa|lugares|1
+ดี|dii|bom|descrição|1
+สวย|sǔai|bonito(a)|descrição|1
+อร่อย|à-ròi|gostoso|comida|1
+ร้อน|ráawn|quente|descrição|1
+หนึ่ง|nùeng|um (1)|números|1
+สอง|sǎawng|dois (2)|números|1
+สาม|sǎam|três (3)|números|1
+สี่|sìi|quatro (4)|números|1
+ห้า|hâa|cinco (5)|números|1
+อะไร|à-rai|o quê|perguntas|1
+ที่ไหน|thîi-nǎi|onde|perguntas|1
+เท่าไหร่|thâo-rài|quanto (custa)|perguntas|1
+ไหม|mǎi|? (partícula de pergunta)|partículas|1
+นี้|níi|este, esta|básico|1
+อันนี้|an-níi|isto aqui|básico|1
+ทำ|tham|fazer|verbos|2
+พูด|phûut|falar|verbos|2
+รู้|rúu|saber|verbos|2
+เข้าใจ|khâo-jai|entender|verbos|2
+ช่วย|chûai|ajudar|verbos|2
+ซื้อ|súue|comprar|verbos|2
+นอน|naawn|dormir|verbos|2
+ทำงาน|tham-ngaan|trabalhar|verbos|2
+เรียน|riian|estudar|verbos|2
+เอา|ao|querer (algo), pegar|verbos|2
+ได้|dâai|poder, conseguir|verbos|2
+ต้อง|tâwng|precisar, ter que|verbos|2
+จะ|jà|vai (futuro)|partículas|2
+ภาษา|phaa-sǎa|língua, idioma|básico|2
+ไทย|thai|tailandês, Tailândia|básico|2
+เพื่อน|phûean|amigo(a)|pessoas|2
+แม่|mâae|mãe|pessoas|2
+พ่อ|phâaw|pai|pessoas|2
+คน|khon|pessoa|pessoas|2
+ทุกคน|thúk-khon|todo mundo|pessoas|2
+วันนี้|wan-níi|hoje|tempo|2
+พรุ่งนี้|phrûng-níi|amanhã|tempo|2
+เมื่อวาน|mûea-waan|ontem|tempo|2
+ตอนนี้|taawn-níi|agora|tempo|2
+แล้ว|láaeo|já, e então|tempo|2
+ยัง|yang|ainda|tempo|2
+ก่อน|kàawn|antes, primeiro|tempo|2
+เงิน|ngoen|dinheiro|básico|2
+อาหาร|aa-hǎan|comida|comida|2
+กาแฟ|kaa-faae|café|comida|2
+ห้องน้ำ|hâwng-náam|banheiro|lugares|2
+ไกล|klai|longe|descrição|2
+ใกล้|klâi|perto|descrição|2
+แพง|phaaeng|caro|descrição|2
+ถูก|thùuk|barato; certo|descrição|2
+เผ็ด|phèt|picante|comida|2
+หิว|hǐu|com fome|descrição|2
+เหนื่อย|nùeai|cansado(a)|descrição|2
+ใหญ่|yài|grande|descrição|2
+เล็ก|lék|pequeno|descrição|2
+มาก|mâak|muito|descrição|2
+นิดหน่อย|nít-nàwi|um pouco|descrição|2
+ทำไม|tham-mai|por quê|perguntas|2
+ใคร|khrai|quem|perguntas|2
+เมื่อไหร่|mûea-rài|quando|perguntas|2
+กับ|kàp|com|partículas|2
+และ|láe|e|partículas|2
+แต่|tàae|mas|partículas|2
+ด้วย|dûai|também; por favor (no pedido)|partículas|2
+ที่|thîi|em; que|partículas|2
+คิดถึง|khít-thǔeng|sentir saudade|séries|3
+จริง|jing|verdade, de verdade|séries|3
+จริงเหรอ|jing-rǒe|sério?|séries|3
+ขอโทษ|khǎaw-thôot|desculpa|séries|3
+เสียใจ|sǐa-jai|triste; sinto muito|emoções|3
+ดีใจ|dii-jai|feliz, contente|emoções|3
+กลัว|klua|ter medo|emoções|3
+โกรธ|kròot|bravo(a), com raiva|emoções|3
+หัวใจ|hǔa-jai|coração|emoções|3
+แฟน|faaen|namorado(a)|séries|3
+เธอ|thooe|você (íntimo), ela|pessoas|3
+เดี๋ยว|dǐao|espera; daqui a pouco|séries|3
+อย่า|yàa|não (faça)!|séries|3
+ใจเย็น|jai-yen|calma|séries|3
+สัญญา|sǎn-yaa|prometer, promessa|séries|3
+ทิ้ง|thíng|abandonar, jogar fora|séries|3
+เจ็บ|jèp|doer, machucado|emoções|3
+ห่วง|hùang|se preocupar com|emoções|3
+โกหก|koo-hòk|mentir|séries|3
+บอก|bàawk|dizer, contar|verbos|3
+เจอ|jooe|encontrar|verbos|3
+ด้วยกัน|dûai-kan|juntos|séries|3
+กัน|kan|um ao outro|partículas|3
+ตลอดไป|tà-làawt-pai|para sempre|séries|3
+นะ|ná|partícula que suaviza (“tá?”)|partículas|3
+สนามบิน|sà-nǎam-bin|aeroporto|viagem|4
+ทะเล|thá-lee|mar, praia|viagem|4
+เกาะ|kàw|ilha|viagem|4
+วัด|wát|templo|viagem|4
+โรงแรม|roong-raaem|hotel|viagem|4
+ตลาด|tà-làat|mercado|viagem|4
+ร้านอาหาร|ráan-aa-hǎan|restaurante|viagem|4
+ซ้าย|sáai|esquerda|viagem|4
+ขวา|khwǎa|direita|viagem|4
+ตรงไป|trong-pai|seguir reto|viagem|4
+เลี้ยว|líao|virar|viagem|4
+หยุด|yùt|parar|viagem|4
+ลด|lót|abaixar (preço)|viagem|4
+เช็คบิล|chék-bin|a conta, por favor|viagem|4
+ตั๋ว|tǔa|ingresso, passagem|viagem|4
+ผัก|phàk|verdura|comida|4
+ไก่|kài|frango|comida|4
+หมู|mǔu|porco|comida|4
+กุ้ง|kûng|camarão|comida|4
+ผลไม้|phǒn-lá-mái|fruta|comida|4
+ช้าง|cháang|elefante|viagem|4
+ฝน|fǒn|chuva|tempo|4
+ศูนย์|sǔun|zero|números|1
+หก|hòk|seis|números|1
+เจ็ด|jèt|sete|números|1
+แปด|pàaet|oito|números|1
+เก้า|kâo|nove|números|1
+สิบ|sìp|dez|números|1
+ยี่สิบ|yîi-sìp|vinte|números|1
+ห้าสิบ|hâa-sìp|cinquenta|números|1
+หนึ่งร้อย|nùeng-ráawi|cem|números|1
+หนึ่งพัน|nùeng-phan|mil|números|1
+ขอ|khǎaw|pedir (“me dá…”)|verbos|1
+ผู้ชาย|phûu-chaai|homem|pessoas|2
+ผู้หญิง|phûu-yǐng|mulher|pessoas|2
+ผู้ใหญ่|phûu-yài|adulto|pessoas|2
+เด็ก|dèk|criança|pessoas|2
+สี|sǐi|cor|cores|2
+สีขาว|sǐi-khǎao|branco|cores|2
+สีดำ|sǐi-dam|preto|cores|2
+สีแดง|sǐi-daaeng|vermelho|cores|2
+สีน้ำเงิน|sǐi-nám-ngoen|azul (escuro)|cores|2
+สีเขียว|sǐi-khǐao|verde|cores|2
+สีเหลือง|sǐi-lǔeang|amarelo|cores|2
+หลากสี|làak-sǐi|colorido|cores|2
+แย่|yâae|ruim|descrição|2
+ใหม่|mài|novo|descrição|2
+เก่า|kào|velho (coisa)|descrição|2
+อายุน้อย|aa-yú-nóoi|jovem|descrição|2
+เย็น|yen|frio, fresco|descrição|2
+มืด|mûeut|escuro|descrição|2
+สว่าง|sà-wàang|claro, iluminado|descrição|2
+เปิด|pòoet|abrir, aberto|descrição|2
+ปิด|pìt|fechar, fechado|descrição|2
+แยกกัน|yâaek-kan|separado(s)|descrição|2
+สำคัญ|sǎm-khan|importante|descrição|2
+ไปเยี่ยม|pai-yîiam|visitar|verbos|2
+พัก|phák|hospedar-se, descansar|verbos|2
+ต้องการ|tâwng-kaan|precisar, querer|verbos|2
+ถาม|thǎam|perguntar|verbos|2
+ให้|hâi|dar|verbos|2
+สามารถ|sǎa-mâat|ser capaz de|verbos|2
+เขียน|khǐian|escrever|verbos|2
+เห็น|hěn|ver, enxergar|verbos|2
+หา|hǎa|procurar|verbos|2
+โทร|thoo|ligar (telefone)|verbos|2
+รอ|raaw|esperar|verbos|2
+จ่าย|jàai|pagar|verbos|2
+จาก|jàak|de (origem)|partículas|2
+ชื่อ|chûue|nome|dados pessoais|4
+นามสกุล|naam-sà-kun|sobrenome|dados pessoais|4
+ที่อยู่|thîi-yùu|endereço|dados pessoais|4
+เบอร์โทรศัพท์|booe-thoo-rá-sàp|número de telefone|dados pessoais|4
+ประเทศ|prà-thêet|país|dados pessoais|4
+บราซิล|braa-sin|Brasil|dados pessoais|4
+สถานที่เกิด|sà-thǎan-thîi-kòoet|local de nascimento|dados pessoais|4
+วันเดือนปีเกิด|wan-duean-pii-kòoet|data de nascimento|dados pessoais|4
+หนังสือเดินทาง|nǎng-sǔue-doen-thaang|passaporte|dados pessoais|4
+อาชีพ|aa-chîip|profissão|dados pessoais|4
+เมนู|mee-nuu|cardápio|viagem|4
+ตก|tòk|cair|verbos|4`;
+
+const SENT=`สวัสดี ครับ|Olá.
+ขอบคุณ ค่ะ|Obrigada.
+ไม่เป็นไร ครับ|Tudo bem, sem problema.
+ฉัน รัก คุณ|Eu te amo.
+รัก นะ|Te amo, viu?
+ผม ชอบ กิน ข้าว|Eu gosto de comer arroz.
+อาหาร อร่อย มาก|A comida está muito gostosa.
+วันนี้ ร้อน มาก|Hoje está muito quente.
+คุณ อยู่ ที่ไหน|Onde você está?
+อันนี้ เท่าไหร่ ครับ|Quanto custa isto?
+มี น้ำ ไหม|Tem água?
+ไม่ ใช่|Não é isso.
+คุณ ชอบ ดู อะไร|O que você gosta de assistir?
+ฉัน ไม่ เข้าใจ|Eu não entendo.
+คุณ พูด ภาษา ไทย ได้ ไหม|Você fala tailandês?
+นิดหน่อย ครับ|Um pouco.
+ผม เรียน ภาษา ไทย|Eu estudo tailandês.
+ห้องน้ำ อยู่ ที่ไหน|Onde fica o banheiro?
+แพง มาก ลด ได้ ไหม|Está muito caro, pode baixar?
+ไม่ เอา เผ็ด|Não quero picante.
+ผม หิว แล้ว|Já estou com fome.
+ฉัน เหนื่อย มาก|Estou muito cansada.
+แม่ อยู่ บ้าน|A mãe está em casa.
+เรา เป็น เพื่อน กัน|Nós somos amigos.
+พี่ ช่วย ผม ได้ ไหม|Você (mais velho) pode me ajudar?
+ใคร มา|Quem veio?
+สวัสดี ทุกคน|Olá, pessoal.
+ฉัน คิดถึง คุณ|Sinto sua falta.
+จริงเหรอ|Sério?
+ขอโทษ ครับ|Desculpa.
+เป็น อะไร|O que houve? / Qual o problema?
+เดี๋ยว ก่อน|Espera aí!
+ใจเย็น นะ|Calma, tá?
+อย่า ทิ้ง ฉัน|Não me abandone.
+ทำไม ไม่ บอก ฉัน|Por que você não me contou?
+เขา โกหก|Ele(a) mentiu.
+ฉัน ห่วง คุณ|Eu me preocupo com você.
+ฉัน กลัว|Estou com medo.
+หัวใจ ฉัน เจ็บ|Meu coração dói.
+ฉัน ยัง รัก เธอ|Eu ainda te amo.
+สัญญา นะ|Promete, tá?
+เรา จะ อยู่ ด้วยกัน ตลอดไป|Vamos ficar juntos para sempre.
+ฉัน ดีใจ ที่ ได้ เจอ คุณ|Fico feliz em te encontrar.
+เขา เป็น แฟน ฉัน|Ele(a) é meu namorado(a).
+พรุ่งนี้ เรา จะ ไป ทะเล|Amanhã vamos à praia.
+ไป สนามบิน ครับ|Para o aeroporto, por favor.
+ตรงไป แล้ว เลี้ยว ขวา|Siga reto e depois vire à direita.
+เลี้ยว ซ้าย|Vire à esquerda.
+หยุด ที่ นี้|Pare aqui.
+เช็คบิล ด้วย ครับ|A conta, por favor.
+อยาก กิน กุ้ง|Quero comer camarão.
+วัด นี้ สวย มาก|Este templo é muito bonito.
+ตอนนี้ ฝน ตก|Agora está chovendo.
+โรงแรม อยู่ ใกล้ ไหม|O hotel fica perto?
+ผม ต้อง ทำงาน วันนี้|Eu preciso trabalhar hoje.
+คุณ จะ มา เมื่อไหร่|Quando você vem?
+คุณ ชื่อ อะไร|Qual é o seu nome?
+ผม มา จาก ประเทศ บราซิล|Eu sou do Brasil.
+คุณ มา จาก ประเทศ อะไร|Você é de que país?
+ขอ เมนู ด้วย ครับ|O cardápio, por favor.
+ฉัน ชอบ สีแดง|Eu gosto de vermelho.
+อันนี้ สำคัญ มาก|Isto é muito importante.
+รอ นิดหน่อย นะ|Espera um pouco, tá?
+โทร หา ฉัน นะ|Me liga, tá?
+ผม จะ จ่าย|Eu vou pagar.
+ขอ น้ำ เย็น ด้วย ค่ะ|Uma água gelada, por favor.
+พรุ่งนี้ เรา จะ ไปเยี่ยม แม่|Amanhã vamos visitar a mãe.`;
+
+const LV={1:'Nível 1',2:'Nível 2',3:'Nível 3 · séries',4:'Nível 4 · viagem',5:'Minhas'};
+const K={learned:'thai.learned.v1',custom:'thai.custom.v1'};
+const get=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+let W=[],BY={};
+const base=RAW.trim().split('\n').map(l=>{const[th,ro,pt,cat,lv]=l.split('|');return{th,ro,pt,cat,lv:+lv}});
+let custom=get(K.custom,[]);
+function build(){W=base.concat(custom.map(c=>({...c,cat:c.cat||'minhas',lv:5})));BY={};W.forEach(w=>{if(!BY[w.th])BY[w.th]=w})}
+build();
+const S=SENT.trim().split('\n').map(l=>{const[t,p]=l.split('|');return{toks:t.split(' '),pt:p}});
+
+const firstVisit=localStorage&&(()=>{try{return localStorage.getItem(K.learned)===null}catch(e){return true}})();
+let learned=new Set(get(K.learned,['สวัสดี','ขอบคุณ','ครับ','ค่ะ','ไม่','ใช่','ไม่เป็นไร','ฉัน','ผม','คุณ','เขา','รัก','กิน','ไป','มา','ชอบ','ข้าว','น้ำ','อร่อย','มาก','ดี','อยู่','ที่ไหน','นะ','อาหาร']));
+const save=()=>{put(K.learned,[...learned]);stats()};
+
+const tone=s=>/[àèìòù]/.test(s)?1:/[âêîôû]/.test(s)?2:/[áéíóú]/.test(s)?3:/[ǎěǐǒǔ]/.test(s)?4:0;
+const roH=r=>esc(r).split('-').map(s=>`<b class="t${tone(s)}">${s}</b>`).join('-');
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3500)}
+let thVoice=null;
+function voices(){try{thVoice=speechSynthesis.getVoices().find(v=>/^th/i.test(v.lang))||null}catch(e){}}
+try{voices();speechSynthesis.onvoiceschanged=voices}catch(e){}
+function speak(t){
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='th-TH';u.rate=.8;if(thVoice)u.voice=thVoice;speechSynthesis.speak(u);
+  if(!thVoice)toast('Se não ouvir nada, seu aparelho não tem voz tailandesa instalada (no Android: Configurações › Texto para voz).')}
+ catch(e){toast('Este navegador não consegue tocar áudio aqui.')}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)speak(b.dataset.say)});
+
+function stats(){
+ $('lv').innerHTML=[1,2,3,4,5].filter(l=>W.some(w=>w.lv==l)).map(l=>{const a=W.filter(w=>w.lv==l),k=a.filter(w=>learned.has(w.th)).length;
+  return `<div><b>${k}</b>de ${a.length} · ${LV[l]}<div class="bar"><i style="width:${a.length?k/a.length*100:0}%"></i></div></div>`}).join('');
+}
+
+/* vocabulário */
+let vlv=0;
+function vocab(){
+ const lvs=[0,1,2,3,4,5].filter(l=>!l||W.some(w=>w.lv==l));
+ $('vlv').innerHTML=lvs.map(l=>`<button data-l="${l}" class="${l==vlv?'on':''}">${l?LV[l]:'Todos'}</button>`).join('');
+ const cats=[...new Set(W.map(w=>w.cat))].sort();
+ const cur=$('vcat').value;
+ $('vcat').innerHTML='<option value="">Todas as categorias</option>'+cats.map(c=>`<option ${c==cur?'selected':''}>${esc(c)}</option>`).join('');
+ const q=$('vq').value.trim().toLowerCase(),c=$('vcat').value,showPt=$('vpt').checked;
+ const list=W.filter(w=>(!vlv||w.lv==vlv)&&(!c||w.cat==c)&&(!q||w.th.includes(q)||w.pt.toLowerCase().includes(q)||w.ro.toLowerCase().includes(q)));
+ vocab.list=list;
+ $('vinfo').textContent=`${list.length} palavras aqui · ${list.filter(w=>learned.has(w.th)).length} marcadas · total aprendidas: ${learned.size} de ${W.length}`;
+ $('vgrid').innerHTML=list.map(w=>`<button class="chip ${learned.has(w.th)?'ok':''}" data-w="${esc(w.th)}" aria-pressed="${learned.has(w.th)}" title="${esc(w.pt)}"><span class="ro">${roH(w.ro)}</span><span class="th" lang="th">${esc(w.th)}</span>${showPt?`<span class="pt">${esc(w.pt)}</span>`:''}</button>`).join('');
+}
+$('vlv').addEventListener('click',e=>{const b=e.target.closest('button');if(b){vlv=+b.dataset.l;vocab()}});
+['vcat','vq','vpt'].forEach(i=>$(i).addEventListener('input',vocab));
+$('vgrid').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const t=b.dataset.w;learned.has(t)?learned.delete(t):(learned.add(t),speak(t));save();vocab()});
+$('vall').onclick=()=>{vocab.list.forEach(w=>learned.add(w.th));save();vocab()};
+$('vnone').onclick=()=>{vocab.list.forEach(w=>learned.delete(w.th));save();vocab()};
+
+/* aprender */
+const exampleOf=th=>S.find(s=>s.toks.includes(th));
+function learnOpts(){const cur=$('alv').value||'1';$('alv').innerHTML=[1,2,3,4,5].filter(l=>W.some(w=>w.lv==l)).map(l=>`<option value="${l}" ${l==cur?'selected':''}>${LV[l]}</option>`).join('')}
+let aset=[];
+function learnPick(){const l=+$('alv').value;aset=shuffle(W.filter(w=>w.lv==l&&!learned.has(w.th))).slice(0,+$('an').value).map(w=>w.th);learnDraw()}
+function learnDraw(){
+ const l=+$('alv').value,left=W.filter(w=>w.lv==l&&!learned.has(w.th)).length;
+ $('ainfo').textContent=`${left} palavra(s) ainda não marcadas em ${LV[l]}.`;
+ if(!aset.length){$('acards').innerHTML=`<div class="empty">${left?'Clique em “Estudar palavras novas”.':'Você já marcou todas as palavras deste nível. Escolha outro nível ou vá praticar.'}</div>`;return}
+ $('acards').innerHTML=aset.map(t=>{const w=BY[t],ex=exampleOf(t),ok=learned.has(t);
+  return `<div class="card"><span class="th" lang="th">${esc(w.th)}</span><span class="ro">${roH(w.ro)}</span><span class="cat">${esc(w.cat)}</span><span class="pt">${esc(w.pt)}</span>
+  ${ex?`<div class="ex"><div class="t" lang="th">${esc(ex.toks.join(''))}</div><div class="p">${esc(ex.pt)}</div></div>`:''}
+  <div class="acts"><button class="spk" data-say="${esc(w.th)}">${SPK}Ouvir</button>${ex?`<button class="spk" data-say="${esc(ex.toks.join(''))}">${SPK}Frase</button>`:''}
+  <button class="${ok?'on':'ok-btn'}" data-learn="${esc(t)}">${ok?'Aprendida ✓':'Já aprendi'}</button></div></div>`}).join('');
+}
+$('ago').onclick=learnPick;$('alv').onchange=learnPick;$('an').onchange=learnPick;
+$('acards').addEventListener('click',e=>{const b=e.target.closest('[data-learn]');if(!b)return;const t=b.dataset.learn;learned.has(t)?learned.delete(t):learned.add(t);save();learnDraw()});
+
+/* praticar */
+let pm='flash',P=null;
+$('pmode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pm=b.dataset.m;[...$('pmode').children].forEach(x=>x.classList.toggle('on',x==b));pStart()});
+const pool=()=>W.filter(w=>learned.has(w.th));
+function pInfo(){$('pinfo').textContent=`${pool().length} palavra(s) aprendida(s) disponíveis.`}
+function pStart(){
+ pInfo();const p=pool();
+ if(p.length<4){$('pstage').innerHTML='<div class="empty">Marque pelo menos 4 palavras como aprendidas para praticar.</div>';return}
+ if(pm=='match')return matchStart(p);
+ P={q:shuffle(p).slice(0,15),i:0,ok:0,miss:[]};pDraw();
+}
+function face(w,side){return side=='th'?`<div class="th" lang="th">${esc(w.th)}</div>`:`<div class="pt">${esc(w.pt)}</div>`}
+function pDraw(){
+ const dir=$('pdir').value,other=dir=='th'?'pt':'th';
+ if(P.i>=P.q.length){
+  if(P.miss.length){P.q=P.q.concat(P.miss);P.miss=[];return pDraw()}
+  $('pstage').innerHTML=`<div class="stage"><h2>Rodada completa</h2><p>${P.ok} acerto(s) de primeira.</p><button class="pri" id="pagain">Outra rodada</button></div>`;$('pagain').onclick=pStart;return}
+ const w=P.q[P.i],sc=`<div class="score">${P.i+1} de ${P.q.length} · acertos ${P.ok}</div>`;
+ if(pm=='flash'){
+  $('pstage').innerHTML=`<div class="stage">${sc}${face(w,dir)}<div id="back" hidden><div class="ro">${roH(w.ro)}</div>${face(w,other)}</div>
+  <div class="opts"><button class="spk" data-say="${esc(w.th)}">${SPK}Ouvir</button><button class="pri" id="flip">Mostrar resposta</button></div></div>`;
+  $('flip').onclick=()=>{$('back').hidden=false;$('flip').parentNode.innerHTML=`<button class="spk" data-say="${esc(w.th)}">${SPK}Ouvir</button><button id="bad">Errei</button><button class="ok-btn" id="good">Acertei</button>`;
+   $('good').onclick=()=>{P.ok++;P.i++;pDraw()};$('bad').onclick=()=>{P.miss.push(w);P.i++;pDraw()}};
+ }else{
+  const opts=shuffle([w].concat(shuffle(pool().filter(x=>x.th!=w.th&&x.pt!=w.pt)).slice(0,3)));
+  $('pstage').innerHTML=`<div class="stage">${sc}${face(w,dir)}${dir=='th'?`<button class="spk" data-say="${esc(w.th)}">${SPK}Ouvir</button>`:''}<div class="opts" id="qo">${opts.map(o=>`<button data-a="${esc(o.th)}"${other=='th'?' lang="th" style="font-size:24px"':''}>${esc(other=='th'?o.th:o.pt)}</button>`).join('')}</div><div id="qr" class="ro" style="margin-top:12px;min-height:1.6em"></div></div>`;
+  $('qo').onclick=e=>{const b=e.target.closest('button');if(!b||P.done)return;P.done=1;const right=b.dataset.a==w.th;
+   [...$('qo').children].forEach(x=>{if(x.dataset.a==w.th)x.classList.add('right')});if(!right){b.classList.add('wrong');P.miss.push(w)}else P.ok++;
+   $('qr').innerHTML=`${esc(w.th)} · ${roH(w.ro)} · ${esc(w.pt)}`;speak(w.th);
+   setTimeout(()=>{P.done=0;P.i++;pDraw()},right?900:2000)};
+ }
+}
+$('pgo').onclick=pStart;$('pdir').onchange=()=>{if(P&&pm!='match')pStart()};
+function matchStart(p){
+ const set=shuffle(p).slice(0,6),L=shuffle(set),R=shuffle(set);let sel=null,done=0;
+ $('pstage').innerHTML=`<p class="score" id="ms">Ligue cada palavra ao seu significado · resolvidos: 0 de ${set.length}</p><div class="match">
+ <div style="display:grid;gap:8px">${L.map(w=>`<button data-s="l" data-a="${esc(w.th)}"><span class="th" lang="th">${esc(w.th)}</span><br><span class="ro">${roH(w.ro)}</span></button>`).join('')}</div>
+ <div style="display:grid;gap:8px">${R.map(w=>`<button data-s="r" data-a="${esc(w.th)}">${esc(w.pt)}</button>`).join('')}</div></div>`;
+ $('pstage').querySelector('.match').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(!sel||sel.dataset.s==b.dataset.s){if(sel)sel.classList.remove('sel');sel=b;b.classList.add('sel');if(b.dataset.s=='l')speak(b.dataset.a);return}
+  if(sel.dataset.a==b.dataset.a){[sel,b].forEach(x=>{x.classList.remove('sel');x.classList.add('done')});done++;
+   $('ms').textContent=`Ligue cada palavra ao seu significado · resolvidos: ${done} de ${set.length}`;
+   if(done==set.length)$('ms').innerHTML=`Tudo certo! <button class="pri" id="mag">Outra rodada</button>`,$('mag').onclick=pStart}
+  else{const a=sel;[a,b].forEach(x=>x.classList.add('bad'));setTimeout(()=>[a,b].forEach(x=>x.classList.remove('bad','sel')),600)}
+  sel=null};
+}
+
+/* frases */
+function sentHTML(s,i,miss){
+ const full=s.toks.join(''),showRo=$('fro').checked;
+ return `<div class="sent"><div class="n">Frase ${i+1}</div><div class="t">${s.toks.map(t=>`<button class="tok${t==miss?' miss':''}" lang="th" data-t="${esc(t)}">${esc(t)}</button>`).join('')}
+ <button class="spk" data-say="${esc(full)}" style="margin-left:8px" aria-label="Ouvir frase">${SPK}</button></div>
+ <div class="gloss ro">${showRo?s.toks.map(t=>BY[t]?roH(BY[t].ro):'').join(' '):''}</div>
+ ${$('ftr').checked?`<div class="tr">${esc(s.pt)}</div>`:''}</div>`;
+}
+function frases(){
+ const ok=[],near=[];
+ S.forEach(s=>{const m=s.toks.filter(t=>!learned.has(t));if(!m.length)ok.push(s);else if(m.length==1)near.push([s,m[0]])});
+ $('finfo').textContent=`Você conhece ${learned.size} palavras e já consegue ler ${ok.length} de ${S.length} frases. Toque numa palavra para ver romanização e significado.`;
+ $('flist').innerHTML=ok.length?ok.map((s,i)=>sentHTML(s,i)).join(''):'<div class="empty">Nenhuma frase ainda. Aprenda algumas palavras do Nível 1.</div>';
+ $('fnear').innerHTML=near.length?near.map(([s,m],i)=>sentHTML(s,i,m)).join(''):'<p class="note">Nada por aqui agora.</p>';
+}
+['ftr','fro'].forEach(i=>$(i).addEventListener('input',frases));
+$('s-frases').addEventListener('click',e=>{const b=e.target.closest('.tok');if(!b)return;const w=BY[b.dataset.t],box=b.closest('.sent');
+ box.querySelectorAll('.tok.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+ box.querySelector('.gloss').innerHTML=w?`<b lang="th">${esc(w.th)}</b> · ${roH(w.ro)} · ${esc(w.pt)}${learned.has(w.th)?'':' · <i>ainda não aprendida</i>'}`:'';speak(b.dataset.t)});
+
+
+const SIT=[
+['taxi','Táxi',`ไปสนามบิน|pai sà-nǎam-bin|Para o aeroporto.|p
+ไปโรงแรมนี้|pai roong-raaem níi|Para este hotel.|p
+เปิดมิเตอร์ได้ไหม|pòoet mí-tôoe dâai mǎi|Pode ligar o taxímetro?|q
+ไปเท่าไหร่|pai thâo-rài|Quanto custa até lá?|q
+แพงไป|phaaeng pai|Está caro demais.|p
+อีกไกลไหม|ìik klai mǎi|Ainda falta muito?|q
+ตรงไป|trong pai|Siga reto.|p
+เลี้ยวซ้าย|líao sáai|Vire à esquerda.|p
+เลี้ยวขวา|líao khwǎa|Vire à direita.|p
+ช้าๆ หน่อย|cháa-cháa nàwi|Mais devagar, por favor.|p
+จอดตรงนี้|jàawt trong-níi|Pode parar aqui.|p
+ถึงแล้ว|thǔeng láaeo|Chegamos.|p`],
+['hotel','Hotel',`จองห้องไว้แล้ว|jaawng hâwng wái láaeo|Eu já reservei um quarto.|p
+มีห้องว่างไหม|mii hâwng wâang mǎi|Tem quarto disponível?|q
+คืนละเท่าไหร่|khuen lá thâo-rài|Quanto é a diária?|q
+พักสามคืน|phák sǎam khuen|Vou ficar três noites.|p
+รวมอาหารเช้าไหม|ruam aa-hǎan-cháao mǎi|O café da manhã está incluído?|q
+รหัสไวไฟคืออะไร|rá-hàt wai-fai khue à-rai|Qual é a senha do wi-fi?|q
+แอร์เสีย|aae sǐa|O ar-condicionado quebrou.|p
+ขอผ้าเช็ดตัวเพิ่ม|khǎaw phâa-chét-tua phôoem|Mais toalhas, por favor.|p
+เช็คเอาท์กี่โมง|chék-áo kìi moong|Que horas é o check-out?|q
+ฝากกระเป๋าได้ไหม|fàak krà-pǎo dâai mǎi|Posso deixar a mala guardada?|q`],
+['restaurante','Restaurante',`โต๊ะสำหรับสองคน|tó sǎm-ràp sǎawng khon|Mesa para duas pessoas.|p
+ขอเมนูหน่อย|khǎaw mee-nuu nàwi|O cardápio, por favor.|p
+แนะนำอะไร|náe-nam à-rai|O que você recomenda?|q
+ไม่เผ็ด|mâi phèt|Sem pimenta.|p
+เผ็ดนิดหน่อย|phèt nít-nàwi|Só um pouco picante.|p
+ไม่ใส่ผงชูรส|mâi sài phǒng-chuu-rót|Sem glutamato (ajinomoto).|p
+ฉันไม่กินเนื้อสัตว์|chǎn mâi kin núea-sàt|Eu não como carne.|p
+ขอน้ำเปล่าหนึ่งขวด|khǎaw náam-plàao nùeng khùat|Uma garrafa de água, por favor.|p
+ขอข้าวเหนียว|khǎaw khâao-nǐao|Arroz glutinoso, por favor.|p
+อร่อยมาก|à-ròi mâak|Muito gostoso!|p
+ห่อกลับบ้าน|hàw klàp bâan|Embrulha para viagem.|p
+เช็คบิลด้วย|chék-bin dûai|A conta, por favor.|p`],
+['compras','Compras e mercado',`อันนี้เท่าไหร่|an-níi thâo-rài|Quanto custa isto?|q
+ลดได้ไหม|lót dâai mǎi|Pode fazer um desconto?|q
+ลดอีกหน่อยได้ไหม|lót ìik nàwi dâai mǎi|Pode baixar mais um pouco?|q
+แค่ดูเฉยๆ|khâae duu chǒei-chǒei|Só estou olhando.|p
+ขอดูหน่อย|khǎaw duu nàwi|Posso dar uma olhada?|p
+มีสีอื่นไหม|mii sǐi ùuen mǎi|Tem outra cor?|q
+มีไซส์ใหญ่กว่านี้ไหม|mii sai yài kwàa níi mǎi|Tem tamanho maior?|q
+เอาอันนี้|ao an-níi|Vou levar este.|p
+จ่ายบัตรได้ไหม|jàai bàt dâai mǎi|Aceita cartão?|q
+ไม่เอาถุง|mâi ao thǔng|Não precisa de sacola.|p`],
+['praia','Praia e passeios',`ทะเลอยู่ทางไหน|thá-lee yùu thaang nǎi|Para que lado fica a praia?|q
+ตั๋วเรือไปเกาะเท่าไหร่|tǔa ruea pai kàw thâo-rài|Quanto é o barco para a ilha?|q
+เรือออกกี่โมง|ruea àawk kìi moong|Que horas sai o barco?|q
+ว่ายน้ำตรงนี้ได้ไหม|wâai-náam trong-níi dâai mǎi|Dá para nadar aqui?|q
+เช่ามอเตอร์ไซค์วันละเท่าไหร่|châo maaw-tooe-sai wan lá thâo-rài|Quanto é o aluguel da moto por dia?|q
+ถ่ายรูปให้หน่อยได้ไหม|thàai rûup hâi nàwi dâai mǎi|Pode tirar uma foto minha?|q
+วัดเปิดกี่โมง|wát pòoet kìi moong|Que horas o templo abre?|q
+ต้องถอดรองเท้าไหม|tâwng thàawt raawng-tháao mǎi|Preciso tirar os sapatos?|q
+สวยมาก|sǔai mâak|Muito bonito!|p`],
+['conversa','Conversa',`สบายดีไหม|sà-baai-dii mǎi|Tudo bem com você?|q
+สบายดี|sà-baai-dii|Tudo bem.|p
+คุณชื่ออะไร|khun chûue à-rai|Qual é o seu nome?|q
+ยินดีที่ได้รู้จัก|yin-dii thîi dâai rúu-jàk|Prazer em conhecer.|p
+ฉันมาจากบราซิล|chǎn maa jàak braa-sin|Eu sou do Brasil.|p
+ฉันพูดภาษาไทยได้นิดหน่อย|chǎn phûut phaa-sǎa thai dâai nít-nàwi|Falo um pouco de tailandês.|p
+พูดช้าๆ ได้ไหม|phûut cháa-cháa dâai mǎi|Pode falar mais devagar?|q
+พูดอีกครั้งได้ไหม|phûut ìik khráng dâai mǎi|Pode repetir?|q
+ไม่เข้าใจ|mâi khâo-jai|Não entendi.|p
+อันนี้ภาษาไทยเรียกว่าอะไร|an-níi phaa-sǎa thai rîak wâa à-rai|Como se chama isso em tailandês?|q
+ลาก่อน|laa-kàawn|Adeus.|p
+แล้วเจอกัน|láaeo jooe kan|Até mais.|p`],
+['emergencia','Emergência',`ช่วยด้วย|chûai dûai|Socorro!|
+ช่วยเรียกตำรวจหน่อย|chûai rîak tam-rùat nàwi|Chame a polícia, por favor!|p
+ช่วยเรียกรถพยาบาล|chûai rîak rót phá-yaa-baan|Chame uma ambulância!|p
+โรงพยาบาลอยู่ที่ไหน|roong-phá-yaa-baan yùu thîi-nǎi|Onde fica o hospital?|q
+ร้านขายยาอยู่ที่ไหน|ráan khǎai yaa yùu thîi-nǎi|Onde fica a farmácia?|q
+ฉันไม่สบาย|chǎn mâi sà-baai|Estou passando mal.|p
+ฉันแพ้ถั่ว|chǎn pháae thùa|Tenho alergia a amendoim.|p
+ฉันทำกระเป๋าเงินหาย|chǎn tham krà-pǎo-ngoen hǎai|Perdi minha carteira.|p
+หนังสือเดินทางหาย|nǎng-sǔue-doen-thaang hǎai|Meu passaporte sumiu.|p
+ฉันหลงทาง|chǎn lǒng thaang|Estou perdido(a).|p`]
+].map(([id,name,txt])=>({id,name,ph:txt.trim().split('\n').map(l=>{const[th,ro,pt,f]=l.split('|');return{th,ro,pt,f}})}));
+const ALERT={emergencia:'Na Tailândia: polícia turística 1155 (atende em inglês) · emergência médica 1669 · polícia 191.'};
+let gender=get('thai.gender.v1','f'),sit='taxi',SQ=null;
+const part=p=>!p.f?null:gender=='m'?['ครับ','khráp']:p.f=='q'?['คะ','khá']:['ค่ะ','khâ'];
+function seg(str){
+ const out=[];let i=0,raw='';const keys=Object.keys(BY).sort((a,b)=>b.length-a.length);
+ while(i<str.length){const k=keys.find(k=>k.length>1&&str.startsWith(k,i))||(BY[str[i]]&&str[i]);
+  if(k){if(raw)out.push({raw}),raw='';out.push({w:k});i+=k.length}else{raw+=str[i];i++}}
+ if(raw)out.push({raw});return out}
+function sitDraw(){
+ [...$('gen').children].forEach(b=>b.classList.toggle('on',b.dataset.g==gender));
+ $('sittop').innerHTML=SIT.map(t=>`<button data-s="${t.id}" class="${t.id==sit?'on':''}">${t.name}<small>${t.ph.length} frases</small></button>`).join('');
+ const T=SIT.find(t=>t.id==sit);let kn=0,tot=0;
+ $('sitalert').innerHTML=ALERT[sit]?`<div class="alert">${ALERT[sit]}</div>`:'';
+ $('sitlist').innerHTML=T.ph.map((p,i)=>{const pp=part(p),toks=seg(p.th);
+  toks.forEach(t=>{if(t.w){tot++;if(learned.has(t.w))kn++}});
+  const full=p.th+(pp?pp[0]:'');
+  return `<div class="ph" data-i="${i}"><div class="t" lang="th">${toks.map(t=>t.w?`<button class="tok" data-t="${esc(t.w)}">${esc(t.w)}</button>`:`<span class="raw">${esc(t.raw)}</span>`).join('')}${pp?`<span class="raw pt-part">${pp[0]}</span>`:''}</div>
+  <button class="spk" data-say="${esc(full)}" aria-label="Ouvir">${SPK}</button>
+  ${$('sitro').checked?`<div class="ro">${p.ro.split(' ').map(roH).join(' ')}${pp?' '+roH(pp[1]):''}</div>`:''}
+  <div class="tr">${esc(p.pt)}</div><div class="gloss"></div></div>`}).join('');
+ $('sitinfo').textContent=`${T.name}: ${T.ph.length} frases. Você já conhece ${kn} de ${tot} palavras do vocabulário que aparecem aqui.`;
+}
+$('gen').onclick=e=>{const b=e.target.closest('button');if(!b)return;gender=b.dataset.g;put('thai.gender.v1',gender);sitDraw()};
+$('sittop').onclick=e=>{const b=e.target.closest('button');if(!b)return;sit=b.dataset.s;SQ=null;$('sitquiz').innerHTML='';sitDraw()};
+$('sitro').addEventListener('input',sitDraw);
+$('sitlist').addEventListener('click',e=>{const b=e.target.closest('.tok');if(!b)return;const w=BY[b.dataset.t],box=b.closest('.ph');
+ box.querySelectorAll('.tok.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+ box.querySelector('.gloss').innerHTML=`<b lang="th">${esc(w.th)}</b> · ${roH(w.ro)} · ${esc(w.pt)}${learned.has(w.th)?'':' · <i>ainda não aprendida</i>'}`;speak(w.th)});
+function sitQuiz(){
+ const T=SIT.find(t=>t.id==sit);if(!SQ)SQ={q:shuffle(T.ph),i:0,ok:0};
+ if(SQ.i>=SQ.q.length){$('sitquiz').innerHTML=`<div class="stage" style="margin-bottom:16px"><h2>${SQ.ok} de ${SQ.q.length}</h2><p>Tema ${T.name} concluído.</p><button class="pri" id="sqa">De novo</button></div>`;$('sqa').onclick=()=>{SQ=null;sitQuiz()};return}
+ const p=SQ.q[SQ.i],pp=part(p),full=p.th+(pp?pp[0]:''),opts=shuffle([p].concat(shuffle(T.ph.filter(x=>x!==p)).slice(0,3)));
+ $('sitquiz').innerHTML=`<div class="stage" style="margin-bottom:16px"><div class="score">${SQ.i+1} de ${SQ.q.length} · acertos ${SQ.ok} · ouça e escolha</div>
+ <div lang="th" style="font-size:clamp(28px,6vw,44px);line-height:1.3">${esc(full)}</div><button class="spk" data-say="${esc(full)}">${SPK}Ouvir de novo</button>
+ <div class="opts" id="sqo">${opts.map(o=>`<button data-a="${esc(o.th)}">${esc(o.pt)}</button>`).join('')}</div></div>`;
+ speak(full);
+ $('sqo').onclick=e=>{const b=e.target.closest('button');if(!b||SQ.done)return;SQ.done=1;const r=b.dataset.a==p.th;
+  [...$('sqo').children].forEach(x=>{if(x.dataset.a==p.th)x.classList.add('right')});if(r)SQ.ok++;else b.classList.add('wrong');
+  setTimeout(()=>{SQ.done=0;SQ.i++;sitQuiz()},r?900:2000)};
+}
+$('sitq').onclick=()=>{SQ=null;sitQuiz()};
+
+/* tons */
+const T=[['คา','khaa','médio','grudado, preso',0,'M4 35 L96 35'],['ข่า','khàa','baixo','galanga (tempero)',1,'M4 44 L96 54'],['ค่า','khâa','descendente','valor, preço',2,'M4 30 Q40 8 96 58'],['ค้า','kháa','alto','comerciar',3,'M4 22 Q60 30 96 8'],['ขา','khǎa','ascendente','perna',4,'M4 44 Q40 62 96 10']];
+$('tones').innerHTML=T.map(([th,ro,n,pt,t,d])=>`<div class="tone"><svg viewBox="0 0 100 66" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="62" x2="100" y2="62" stroke="var(--line)" stroke-width="2"/><path d="${d}" class="t${t}" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+ <span class="th" lang="th">${th}</span><span class="ro" style="font-size:20px">${roH(ro)}</span><b class="t${t}">Tom ${n}</b><small>${pt}</small><button class="spk" data-say="${th}">${SPK}Ouvir</button></div>`).join('');
+
+/* minhas palavras */
+function mine(){
+ $('cgrid').innerHTML=custom.map((w,i)=>`<button class="chip ${learned.has(w.th)?'ok':''}" data-rm="${i}" title="Remover"><span class="ro">${roH(w.ro)}</span><span class="th" lang="th">${esc(w.th)}</span><span class="pt">${esc(w.pt)} · remover</span></button>`).join('');
+}
+$('cadd').onclick=()=>{
+ let n=0;$('csv').value.split('\n').forEach(l=>{
+  const semi=l.includes(';'),p=l.split(semi?';':/[,\t]/).map(x=>x.trim());
+  if(p.length<2||!/[\u0E00-\u0E7F]/.test(p[0])||BY[p[0]])return;
+  const w=semi&&p.length>=3&&!p[2]?{th:p[0],ro:'',pt:p[1],cat:p[3]||''}:{th:p[0],ro:p[1]||'',pt:p[2]||'',cat:p[3]||''};
+  if(!w.pt)return;custom.push(w);BY[w.th]=w;n++});
+ put(K.custom,custom);build();$('cinfo').textContent=n?`${n} palavra(s) adicionada(s) ao nível “Minhas”.`:'Nada novo: confira o formato tailandês,romanização,significado (palavras repetidas são ignoradas).';
+ if(n)$('csv').value='';mine();stats();learnOpts();vocab();
+};
+$('cgrid').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const w=custom.splice(+b.dataset.rm,1)[0];put(K.custom,custom);build();mine();stats();toast(`Removida: ${w.th}`)});
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){$('csv').value=t;$('csv').select();toast('Não deu para copiar direto: o texto está na caixa acima, copie de lá.')}}
+$('ccopy').onclick=()=>copy(custom.map(w=>[w.th,w.ro,w.pt].join(',')).join('\n')||'(vazio)','Suas palavras foram copiadas.');
+$('clearn').onclick=()=>copy(W.filter(w=>learned.has(w.th)).map(w=>[w.th,w.ro,w.pt].join(',')).join('\n'),'Lista de aprendidas copiada.');
+$('reset').onclick=()=>{const b=$('reset');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Toque de novo para confirmar';b.classList.add('pri');$('rinfo').textContent='Isso desmarca todas as palavras aprendidas.';setTimeout(()=>{delete b.dataset.arm;b.textContent='Apagar progresso';b.classList.remove('pri');$('rinfo').textContent=''},5000);return}
+ learned.clear();save();delete b.dataset.arm;b.textContent='Apagar progresso';b.classList.remove('pri');$('rinfo').textContent='Progresso apagado.'};
+
+/* rotas */
+const TABS=['vocabulario','aprender','praticar','frases','situacoes','tons','minhas'];
+function route(){
+ const h=location.hash.slice(1),tab=TABS.includes(h)?h:'vocabulario';
+ TABS.forEach(t=>$('s-'+t).hidden=t!=tab);
+ [...$('nav').children].forEach(a=>a.getAttribute('href')=='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(tab=='vocabulario')vocab();if(tab=='aprender'){learnOpts();if(!aset.length)learnPick();else learnDraw()}
+ if(tab=='praticar'){pInfo();if(!P&&$('pstage').innerHTML=='')pStart()}if(tab=='frases')frases();if(tab=='situacoes')sitDraw();if(tab=='minhas')mine();
+}
+addEventListener('hashchange',route);
+stats();route();
+if(firstVisit){save();toast('Começamos com 25 palavras básicas marcadas como exemplo. Desmarque as que não souber.')}
+}
+</script>
+<script>if("serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}}</script>
+</body>
+</html>
